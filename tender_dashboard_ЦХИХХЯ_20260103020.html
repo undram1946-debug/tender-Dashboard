@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тендер Бэлтгэлийн Dashboard — ЦХИХХЯ/20260103020</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0b3d2e;
+    --bg2: #134b38;
+    --bg3: #1a5c45;
+    --border: #2a5a46;
+    --border2: #d1d5db;
+    --text: #e6f4ea;
+    --text2: #b7d3c2;
+    --text3: #86a898;
+    --accent: #22c55e;
+    --accent2: #16a34a;
+    --green: #22c887;
+    --green2: #16956a;
+    --amber: #f5a623;
+    --red: #e85454;
+    --purple: #9b6dff;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--accent); }
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    background: linear-gradient(90deg, rgba(248,150,30,0.12), transparent);
+    border: 1px solid rgba(248,150,30,0.3);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--amber);
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
+  .countdown { font-family: var(--mono); font-weight: 600; font-size: 14px; }
+
+  /* ── METRICS ── */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .metric {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent);
+  }
+  .metric.green::before { background: var(--green); }
+  .metric.amber::before { background: var(--amber); }
+  .metric.red::before { background: var(--red); }
+  .metric-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; font-family: var(--mono); }
+  .metric-value { font-size: 22px; font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .metric-sub { font-size: 10px; color: var(--text2); margin-top: 4px; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 1.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-align: center;
+    transition: all 0.15s;
+    border: none;
+    background: transparent;
+    letter-spacing: 0.3px;
+  }
+  .tab:hover { color: var(--text2); background: var(--bg3); }
+  .tab.active { background: var(--accent2); color: white; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .progress-label { font-family: var(--mono); font-size: 11px; color: var(--text2); white-space: nowrap; }
+  .progress-bar { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+  .progress-pct { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--green); white-space: nowrap; min-width: 48px; text-align: right; }
+
+  /* ── CHECKLIST GROUPS ── */
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 1.5rem 0 8px;
+  }
+  .group-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(61,142,240,0.12);
+    border: 1px solid rgba(61,142,240,0.25);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+  .group-title { font-size: 11px; font-family: var(--mono); color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .check-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: var(--bg3); }
+  .check-item.done { opacity: 0.55; }
+  .check-item.done .check-title { text-decoration: line-through; color: var(--text3); }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    background: var(--bg3);
+  }
+  .checkbox.checked { background: var(--green); border-color: var(--green); }
+  .checkbox.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 600; }
+
+  .check-content { flex: 1; }
+  .check-title { font-size: 13px; color: var(--text); margin-bottom: 3px; font-weight: 500; }
+  .check-note { font-size: 11px; color: var(--text3); line-height: 1.5; }
+  .check-badge {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cb-required { background: rgba(232,84,84,0.15); color: var(--red); border: 1px solid rgba(232,84,84,0.25); }
+  .cb-financial { background: rgba(245,166,35,0.15); color: var(--amber); border: 1px solid rgba(245,166,35,0.25); }
+  .cb-technical { background: rgba(61,142,240,0.15); color: var(--accent); border: 1px solid rgba(61,142,240,0.25); }
+  .cb-form { background: rgba(155,109,255,0.15); color: var(--purple); border: 1px solid rgba(155,109,255,0.25); }
+
+  /* ── WARNING BOXES ── */
+  .warn-box {
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    display: flex;
+    gap: 12px;
+  }
+  .warn-box.danger { background: rgba(232,84,84,0.08); border: 1px solid rgba(232,84,84,0.25); color: #f59292; }
+  .warn-box.amber { background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.25); color: #f5c872; }
+  .warn-box.info { background: rgba(61,142,240,0.08); border: 1px solid rgba(61,142,240,0.25); color: #80b8f5; }
+  .warn-box.green { background: rgba(34,200,135,0.08); border: 1px solid rgba(34,200,135,0.25); color: #6eddb5; }
+  .warn-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .warn-title { font-weight: 600; margin-bottom: 6px; font-size: 12px; }
+  .warn-list { padding-left: 16px; }
+  .warn-list li { margin-bottom: 4px; }
+
+  /* ── TEAM CARDS ── */
+  .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .team-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .team-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .team-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .av-purple { background: rgba(155,109,255,0.2); color: var(--purple); border: 1px solid rgba(155,109,255,0.3); }
+  .av-blue { background: rgba(61,142,240,0.2); color: var(--accent); border: 1px solid rgba(61,142,240,0.3); }
+  .av-amber { background: rgba(245,166,35,0.2); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .av-red { background: rgba(232,84,84,0.2); color: var(--red); border: 1px solid rgba(232,84,84,0.3); }
+  .av-green { background: rgba(34,200,135,0.2); color: var(--green); border: 1px solid rgba(34,200,135,0.3); }
+  .team-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .team-role { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 1px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .team-req { font-size: 11px; color: var(--text2); line-height: 1.7; }
+  .team-req li { margin-bottom: 2px; list-style: none; padding-left: 12px; position: relative; }
+  .team-req li::before { content: '—'; position: absolute; left: 0; color: var(--text3); }
+  .req-tag { display: inline-block; font-family: var(--mono); font-size: 9px; padding: 1px 6px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  .rt-must { background: rgba(232,84,84,0.2); color: var(--red); }
+  .rt-pref { background: rgba(61,142,240,0.2); color: var(--accent); }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding: 8px 0 8px 32px; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: var(--border2); }
+  .tl-item { position: relative; margin-bottom: 20px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot {
+    position: absolute; left: -28px; top: 3px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--border2);
+  }
+  .tl-dot.urgent { border-color: var(--red); background: var(--red); }
+  .tl-dot.now { border-color: var(--amber); background: var(--amber); }
+  .tl-dot.future { border-color: var(--accent); }
+  .tl-date { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .tl-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+  /* ── BRIEF SECTION ── */
+  .brief-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .brief-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .brief-metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+  }
+  .bm-label { font-size: 10px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .bm-value { font-size: 16px; font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .bm-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .info-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .info-card-title { font-size: 11px; font-family: var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+  .kv-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-key { color: var(--text3); font-family: var(--mono); }
+  .kv-val { color: var(--text); text-align: right; font-weight: 500; max-width: 60%; }
+  .deliverable-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .deliverable-item:last-child { border-bottom: none; }
+  .del-num { font-family: var(--mono); font-size: 10px; color: var(--accent); margin-bottom: 3px; }
+  .del-title { font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .del-desc { color: var(--text2); line-height: 1.5; font-size: 11px; }
+
+  /* ── PRINT ── */
+  .no-print { }
+  @media print {
+    body { background: white; color: #111; }
+    .no-print { display: none !important; }
+    header { position: relative; border-bottom: 2px solid #333; }
+    .tab { color: #333; }
+    .tab.active { background: #333; color: white; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 2rem;
+    margin-top: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .team-grid { grid-template-columns: 1fr; }
+    .brief-grid { grid-template-columns: 1fr; }
+    .tab { font-size: 10px; padding: 8px 6px; }
+    .container { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span>ЦХИХХЯ</span> / Тендер Бэлтгэлийн Систем
+  </div>
+  <div class="header-meta">
+    <div><span class="status-dot"></span>ЦХИХХЯ/20260103020</div>
+    <div id="live-time">—</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- COUNTDOWN ALERT -->
+  <div class="alert-banner">
+    <span class="alert-icon">⚠</span>
+    <div>
+      Тендер илгээх эцсийн хугацаа: <strong>2026.05.04 – 11:00 цаг</strong> &nbsp;|&nbsp;
+      Үлдсэн хугацаа: <span class="countdown" id="countdown">тооцоолж байна...</span>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Нийт төсөв (Багц 1-3)</div>
+      <div class="metric-value">500 сая</div>
+      <div class="metric-sub">₮ төгрөг</div>
+    </div>
+    <div class="metric green">
+      <div class="metric-label">Тендерийн баталгаа</div>
+      <div class="metric-value">2,500,000</div>
+      <div class="metric-sub">₮ бэлэн байх</div>
+    </div>
+    <div class="metric amber">
+      <div class="metric-label">Тендерийн материал хүлээн авах эцсийн хугацаа</div>
+      <div class="metric-value">2026.05.04</div>
+      <div class="metric-sub">11:00 цаг хүртэл</div>
+    </div>
+    <div class="metric red">
+      <div class="metric-label">Тендерийн нээлт</div>
+      <div class="metric-value">2026.05.04</div>
+      <div class="metric-sub">11:30 цаг</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs no-print">
+    <button class="tab active" onclick="showTab('checklist', this)">📋 Материалын жагсаалт</button>
+    <button class="tab" onclick="showTab('attention', this)">⚡ Анхаарах зүйлс</button>
+    <button class="tab" onclick="showTab('team', this)">👥 Багийн шаардлага</button>
+    <button class="tab" onclick="showTab('brief', this)">📊 Удирдамжийн товчлол</button>
+  </div>
+
+  <!-- ══════════════ CHECKLIST ══════════════ -->
+  <div id="checklist" class="section active">
+
+    <div class="progress-wrap">
+      <div class="progress-label">БЭЛТГЭЛИЙН ЯВЦ</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+      <div class="progress-pct" id="prog-pct">0%</div>
+      <div class="progress-label" id="prog-count" style="color:var(--text3)">0 / 23</div>
+    </div>
+
+    <!-- Group 1 -->
+    <div class="group-header">
+      <span class="group-num">01</span>
+      <span class="group-title">Үндсэн маягт болон бичиг баримт</span>
+    </div>
+    <div class="check-card">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Тендер илгээх маягт (Маягт 1)</div>
+          <div class="check-note">Итгэмжлэгүйгээр төлөөлөх эрх бүхий этгээдийн нэр, тамга, тэмдгээр баталгаажуулна. Үнийн хөнгөлөлт санал болгох бол "Санал болгоно" гэж тодорхой бичнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 1</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Үйлчилгээний үнийн задаргаа (Маягт 2)</div>
+          <div class="check-note">Бүх зүйлийг задлан тооцсон байх. Арифметик алдаагүй байх — алдаа гарвал нийлбэрийн үнийг зөв гэж үзнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 2</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Ижил төстэй гэрээний мэдээлэл (Маягт 3)</div>
+          <div class="check-note">2024, 2025 онд гүйцэтгэсэн ижил төстэй ажлын гэрээний хуулбар болон актыг хамт ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 3</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Хэрэгжүүлж байгаа гэрээний мэдээлэл (Маягт 4)</div>
+          <div class="check-note">Гүйцэтгэлийн хувь тунгийн 80%-аас дээш байх шаардлагатай. Гэрээний хувьд тунгийн гүйцэтгэлийн мэдээллийг тендерт ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 4</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Ижил төстэй гэрээний дэлгэрэнгүй мэдээлэл (Маягт 5)</div>
+          <div class="check-note">Туншлалийн гишүүн тус бүр дуусгавар болсон гэрээ тус бүрэр бөглөнө. Гэрээний хуулбар, үйлчилгээ үзүүлсэн актыг хавсаргана.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 5</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Нууцалсан баримт бичиг, мэдээллийн жагсаалт (Маягт 6)</div>
+          <div class="check-note">Нууцлах зүйл байхгүй бол хоосон орхихгүй — тодорхой бичнэ. Хуулийн 22.5-д зааснаар ил болгохгүй мэдээлэл байвал V булгийн Маягт 6-ын дагуу нууцлана.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 6</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Үйлчилгээ үзүүлэх хүний нөөцийн мэдээлэл (Маягт 7)</div>
+          <div class="check-note">Багийн 6 мэргэжилтний бүрэн мэдээллийг тус бүрэр бөглөнө. Төслийн хариуцах албан тушаалтай харгалзуулж бичнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 7</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Мэргэжилтэн бүрийн товч намтар / CV (Маягт 8)</div>
+          <div class="check-note">Баталгаажуулсан гарын үсэгтэй байх. Диплом, мэргэшлийн гэрчилгээ, ажлын туршлагыг нарийн бичнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 8</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Ажлын хөтөлбөр болон аргачлалын танилцуулга (Маягт 9)</div>
+          <div class="check-note">Техникийн тодорхойлолтод тусгасан ажлын даалгаврыг гүйцэтгэх аргачлалын талаарх танилцуулга болон хэрэв ажлын даалгаврын талаар гаргах санал, зөвлөмжийг ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 9</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Үйлчилгээ үзүүлэх хуваарь (Маягт 10)</div>
+          <div class="check-note">60 хоногийн дотор гүйцэтгэх хуваарийг боловсруулж ирүүлнэ. Техникийн тодорхойлолтод тусгасан ажлын даалгаврын дагуу үзүүлэх үйлчилгээг гүйцэтгэх хуваарийг боловсруулж ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-form">Маягт 10</span>
+      </div>
+    </div>
+
+    <!-- Group 2 -->
+    <div class="group-header">
+      <span class="group-num">02</span>
+      <span class="group-title">Санхүүгийн чадавхыг нотлох баримт</span>
+    </div>
+    <div class="check-card">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">2024, 2025 оны борлуулалтын орлогын тайлан</div>
+          <div class="check-note">Аль нэг жилийн орлого нь 51,000,000 ₮-өөс доошгүй байх (Нийт төсвийн 50%). Татварын болон санхүүгийн байгууллагаас баталгаажуулсан байх.</div>
+        </div>
+        <span class="check-badge cb-financial">Санхүү</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Зээлийн мэдээлэл — QR код бүхий баримт</div>
+          <div class="check-note">www.sainscore.mn эсвэл www.burenscore.mn-аас авна. Харилцагч банкны тодорхойлолт ХЭРЭГГҮЙ. Тендер зарлагдсан өдрөөс хойших зээлийн лавлагаа шаардахгүй.</div>
+        </div>
+        <span class="check-badge cb-financial">Санхүү</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Татвар, НДШ-ийн шимтгэл төлөлтийн баримт</div>
+          <div class="check-note">Цахим системээс авах. Тендерт оролцогчийн ирүүлсэн татвар, нийгмийн даатгалын тодорхойлтыг үнэлгээнд харгалзан үзэхгүй — систем давхар шалгана.</div>
+        </div>
+        <span class="check-badge cb-financial">Санхүү</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Тендерийн баталгаа — 2,500,000 ₮</div>
+          <div class="check-note">Багц 1-д зориулан тусад нь бэлдэх. Тамга, тэмдгээр баталгаажуулсан байх. Цахим системд баталгаажуулж тендерийн баталгааны дүнг ТШЗ-ны 23.1-д заасны дагуу ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-required">Заавал</span>
+      </div>
+    </div>
+
+    <!-- Group 3 -->
+    <div class="group-header">
+      <span class="group-num">03</span>
+      <span class="group-title">Техникийн чадавхыг нотлох баримт</span>
+    </div>
+    <div class="check-card">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Байгууллагын танилцуулга — хуулийн этгээдийн гэрчилгээ</div>
+          <div class="check-note">Сургалт, судалгаа, зөвлөх үйлчилгээний чиглэл тодорхой байх. Төрийн алба, нийтийн удирдлага, бодлого судалгаа, сургалт, чадавх бэхжүүлэх чиглэлээр үйл ажиллагаа явуулдаг байх.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Тусгай зөвшөөрөл — улсын бүртгэлийн гэрчилгээний холбогдох чиглэл</div>
+          <div class="check-note">Улсын бүртгэлийн гэрчилгээний үйл ажиллагааны чиглэл хэсэгт холбогдох чиглэл тусгасан байх. ТШЗ 17.4-т заасан шаардлага.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Хүүхэд хамгааллын бодлого — батлагдсан байх</div>
+          <div class="check-note">Хуулийн 7-р зүйлийн 30.4-т заасан шаардлага. Энэ бодлого байхгүй бол тендерт оролцох боломжгүй болно. Нэн даруй шалгаж байхгүй бол батлуулах.</div>
+        </div>
+        <span class="check-badge cb-required">Заавал</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Мэргэжилтнүүдийн диплом, мэргэшлийн гэрчилгээ</div>
+          <div class="check-note">Багийн ахлагч: Ph.D. зэрэгтэй байх. E-Mongolia системд диплом бүртгэгдсэн эсэхийг тендер нээлтийн өмнө БЯ-ны Мэдээллийн технологи статистикийн хэлтэст хандаж шалгуулна.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Нийгмийн даатгалын шимтгэл төлөлтийн лавлагаа (мэргэжилтэн бүр)</div>
+          <div class="check-note">Цахим системээр давхар шалгана. Шаардсан хүний нөөцийн 6-аас доошгүй нь үндсэн ажилтан байх ёстой. Тус бүрийн лавлагааг ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Ажлын туршлагыг нотлох баримт — гэрээний хуулбар, актууд</div>
+          <div class="check-note">2024-2025 онд гүйцэтгэсэн ижил төстэй ажлын гэрээний хуулбар болон гүйцэтгэсэн актыг хамт ирүүлнэ. Ажлын хэмжээ батлагдсан төсвийн 50%-аас багагүй байх.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Санал болгож буй үйлчилгээний нийцсэнийг нотлох баримт</div>
+          <div class="check-note">Техникийн тодорхойлолтод нийцсэнийг нотлох баримт бичиг ирүүлнэ. Нийтлэл, зураг төсөл, зураг, үйлдвэрлэгчийн албан ёсны цахим хуудас зэрэг тухай гүйцэтгэх үйлчилгээний техникийн болон гүйцэтгэлийн бодит үзүүлэлтийг дурдсан баримт байж болно.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Гүйцэтгэж байгаа болон гүйцэтгэсэн хэрэгжүүлж байгаа / хэрэгжүүлэх эрх авсан гэрээний мэдээлэл</div>
+          <div class="check-note">Хэрэгжүүлж байгаа гэрээний хувьд тунгийн гүйцэтгэл 80%-аас дээш байх шаардлагатай. V булгийн Маягт 4-ын дагуу ирүүлнэ.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="checkbox"></div>
+        <div class="check-content">
+          <div class="check-title">Захиалагч тендер нээх эцсийн хугацаанаас өмнө загвар, дээж шаардсан бол — загвар, дээж</div>
+          <div class="check-note">Тендер нээх эцсийн хугацаанаас өмнө загвар, дээж шаардах эсэх болон захиалагчийн хүсэлтийн дагуу ирүүлнэ. ТШЗ 16.2-т заасан.</div>
+        </div>
+        <span class="check-badge cb-technical">Техник</span>
+      </div>
+    </div>
+
+  </div>
+  <!-- END CHECKLIST -->
+
+  <!-- ══════════════ ATTENTION ══════════════ -->
+  <div id="attention" class="section">
+
+    <div class="warn-box danger">
+      <span class="warn-icon">🚫</span>
+      <div>
+        <div class="warn-title">Оролцох боломжгүй болох нөхцлүүд — заавал нягтлах</div>
+        <ul class="warn-list">
+          <li>Хуулийн 7-р зүйлийн 30.4-т заасан <strong>хүүхэд хамгааллын бодлого батлаагүй</strong> байгууллага тендерт оролцох боломжгүй</li>
+          <li>Авлигын болон ашиг сонирхлын зөрчил бүхий байгууллага оролцож болохгүй</li>
+          <li>Татварын өр, зээлийн хугацаа хэтэрсэн байдал тендерт дисквалификацид хүргэнэ</li>
+          <li>Монгол Улсын олон улсын гэрээнд нийцэхгүй, худалдааны хоригт хамаарах этгээд тендер ирүүлэх эрхгүй</li>
+          <li>Нийтийн албанд нийтийн болон хувийн ашиг сонирхлыг зохицуулах хуулийн 20, 20¹, 21 дүгээр зүйлд заасан хязгаарлалтад хамаарах этгээд</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn-box amber">
+      <span class="warn-icon">⚡</span>
+      <div>
+        <div class="warn-title">Санхүүгийн чадавхын тооцоо — онцгой анхаарах</div>
+        <ul class="warn-list">
+          <li>2024 эсвэл 2025 оны аль нэг жилд борлуулалтын орлого <strong>≥ 51,000,000 ₮</strong> (нийт 102 сая × 50%) байх ёстой</li>
+          <li>Зээлийн мэдээллийг <strong>sainscore.mn эсвэл burenscore.mn</strong>-аас авах (харилцагч банкнаас биш)</li>
+          <li>Тендер зарлагдсан өдрөөс хойших хугацааны зээлийн мэдээлэл шаардахгүй — лавлагааны тодорхойлолт ирүүлэх шаардлагагүй</li>
+          <li>Монгол Улсын банкны этгээдэд зээлийн мэдээллийн зарлал гарсан бол цахим системээс авч, тендерт ирүүлэх</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn-box amber">
+      <span class="warn-icon">🎯</span>
+      <div>
+        <div class="warn-title">Техникийн шаардлага — онцгой анхаарах</div>
+        <ul class="warn-list">
+          <li>Багийн гишүүн <strong>дор хаяж 6 мэргэжилтэн</strong> байх ёстой (үндсэн ажилтан)</li>
+          <li>E-Mongolia системд мэргэжилтнүүдийн диплом бүртгэгдсэн эсэхийг тендер нээлтийн өмнө <strong>БЯ-ны Мэдээллийн технологи статистикийн хэлтэст</strong> хандаж шалгуулах</li>
+          <li>Гадаадын иргэн инженер техникийн ажилтан санал болгох бол тэдгээрийн <strong>дипломын нотаргийн хуулбар, орчуулгыг</strong> хамт ирүүлэх</li>
+          <li>Хэрэгжүүлж байгаа гэрээний хувьд тунгийн гүйцэтгэл <strong>80%-аас дээш</strong> байх шаардлагатай</li>
+          <li>Туршилтыг захиалагчийн сонгосон <strong>2 байгууллага</strong>-д хийнэ — байгууллагуудыг урьдчилан тодруулах</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn-box info">
+      <span class="warn-icon">❓</span>
+      <div>
+        <div class="warn-title">Захиалагчид тодруулах шаардлагатай асуудлууд</div>
+        <ul class="warn-list">
+          <li>"Сургалт, судалгааны байгууллага" гэсэн тусгай зөвшөөрлийн нарийвчлалтай тодорхойлолт — яг ямар чиглэлийн тусгай зөвшөөрөл шаардагдах вэ?</li>
+          <li>Хуулийн 7-р зүйлийн 30.4-т заасан "хүүхэд хамгааллын бодлого" — ямар форматаар байгуулах, хаана бүртгүүлэх, яаж баталгаажуулах вэ?</li>
+          <li>Туршилтын 2 байгууллагыг аль аймаг, ямар байгууллага байх вэ — тендерийн нөхцөлд тусгагдсан уу эсвэл гүйцэтгэгч сонгох уу?</li>
+          <li>Хэрэгжүүлж байгаа гэрээний 80%-ын шаардлага — мөнгөний дүнгээр эсвэл ажлын хэмжээгээр тооцох вэ?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn-box green">
+      <span class="warn-icon">🕐</span>
+      <div>
+        <div class="warn-title">Цаг хугацааны хяналт</div>
+        <div class="timeline" style="margin-top:8px;">
+          <div class="tl-item">
+            <div class="tl-dot urgent"></div>
+            <div class="tl-date">2026.04.07 — ӨНӨӨДӨР</div>
+            <div class="tl-title">Захиалагчид тодруулах асуулт илгээх</div>
+            <div class="tl-desc">E-Mongolia шалгах, хүүхэд хамгааллын бодлого шалгах, баг бүрдүүлэх ажил эхлүүлэх</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot now"></div>
+            <div class="tl-date">2026.04.14 хүртэл</div>
+            <div class="tl-title">Материалын 1-р боловсруулалт</div>
+            <div class="tl-desc">CV, диплом, гэрээний хуулбар, санхүүгийн тайлан цуглуулах</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot future"></div>
+            <div class="tl-date">2026.04.28 хүртэл</div>
+            <div class="tl-title">Техникийн санал болон үнийн задаргаа бэлдэх</div>
+            <div class="tl-desc">Маягт 9, 10 боловсруулах, үнийн тооцоо хийх</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot future"></div>
+            <div class="tl-date">2026.05.02 хүртэл</div>
+            <div class="tl-title">Бүх материалын эцсийн хянах</div>
+            <div class="tl-desc">Цахим системд оруулахад бэлэн болгох, тендерийн баталгаа бэлдэх</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot urgent"></div>
+            <div class="tl-date">2026.05.04 — 11:00</div>
+            <div class="tl-title">Тендер илгээх эцсийн хугацаа</div>
+            <div class="tl-desc">www.tender.gov.mn цахим системд оруулах. 11:30 цагт нээлт болно.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END ATTENTION -->
+
+  <!-- ══════════════ TEAM ══════════════ -->
+  <div id="team" class="section">
+
+    <div class="warn-box info" style="margin-bottom:1.5rem;">
+      <span class="warn-icon">ℹ</span>
+      <div>Баг <strong>дор хаяж 6 мэргэжилтэнтэй</strong> байх ёстой. Тус бүрийн CV (Маягт 8), диплом, мэргэшлийн гэрчилгээ, НД-ын лавлагааг бэлдэнэ. E-Mongolia дахь диплом бүртгэлийг нэн даруй шалгах.</div>
+    </div>
+
+    <div class="team-grid">
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-purple">БА</div>
+          <div>
+            <div class="team-name">Багийн ахлагч</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> Төрийн удирдлага чиглэлээр <strong>Ph.D.</strong> зэрэгтэй</li>
+          <li><span class="req-tag rt-must">Заавал</span> НД-ын лавлагааны хуулбар <strong>5 жил</strong>-ийн</li>
+          <li><span class="req-tag rt-must">Заавал</span> Байгууллагын бүтэц, чиг үүрэг, процессын шинжилгээний туршлага</li>
+          <li><span class="req-tag rt-must">Заавал</span> 10+ хүний багийг амжилттай удирдсан туршлага</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Хуульчлал, зохицуулалтын баримт бичиг боловсруулсан туршлага</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Өөрчлөлтийн удирдлагын чадвартай</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-blue">ПШ</div>
+          <div>
+            <div class="team-name">Процессын шинжээч</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> НД-ын лавлагааны хуулбар <strong>3 жил</strong>-ийн</li>
+          <li><span class="req-tag rt-must">Заавал</span> Процессын зураглал, шинжилгээ хийх чадвартай</li>
+          <li><span class="req-tag rt-must">Заавал</span> Процессын дахин инженерчлэл болон дахин загварчлалын туршлагатай</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Саатлын шинжилгээ, нэмүү өртгийн шинжилгээ хийсэн туршлагатай</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Хуульчлалын саад, зохицуулалтын тодорхойлолт хийсэн туршлагатай</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-amber">БС</div>
+          <div>
+            <div class="team-name">Бодлого, судалгааны шинжээч</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> Төрийн бодлого, институцийн судалгаа хийх чадвартай</li>
+          <li><span class="req-tag rt-must">Заавал</span> Судалгааны арга зүй (quantitative, qualitative) эзэмшсэн</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Аргачлал, хөтөлбөр боловсруулах туршлагатай</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Олон улсын туршлагыг судалж хэрэгжүүлсэн туршлагатай</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-red">ЭЗ</div>
+          <div>
+            <div class="team-name">Эрх зүйн шинжээч</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> Хууль, эрх зүйн орны шинжилгээ хийх чадвартай</li>
+          <li><span class="req-tag rt-must">Заавал</span> Хууль, журам, зохицуулалтын баримт бичиг боловсруулах туршлагатай</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Байгууллагын эрх мэдлийн уялдааны шинжилгээ хийсэн туршлагатай</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-blue">МТ</div>
+          <div>
+            <div class="team-name">МТ / Системийн мэргэжилтэн</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> Мэдээллийн систем, өгөгдлийн урсгал, дижитал шийдлийн ойлголттой</li>
+          <li><span class="req-tag rt-must">Заавал</span> Төрийн үйлчилгээний цахимжилт, интеграцийн чиглэлээр туршлагатай</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Нэг удаа бүртгүүлэх, өгөгдлийг дахин ашиглах зарчмын туршлагатай</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <div class="team-card-header">
+          <div class="team-avatar av-green">СӨ</div>
+          <div>
+            <div class="team-name">Сургалт, өөрчлөлтийн удирдлагын мэргэжилтэн</div>
+            <div class="team-role">1 хүн — Заавал</div>
+          </div>
+        </div>
+        <ul class="team-req">
+          <li><span class="req-tag rt-must">Заавал</span> Төрийн албан хаагчдад сургалт зохион байгуулах туршлагатай</li>
+          <li><span class="req-tag rt-must">Заавал</span> Change management-ийн арга зүй мэддэг</li>
+          <li><span class="req-tag rt-pref">Давуу</span> Сургалтын модуль, материал боловсруулсан туршлагатай</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="warn-box amber" style="margin-top:1.5rem;">
+      <span class="warn-icon">📋</span>
+      <div>
+        <div class="warn-title">Мэргэжилтэн бүрд бэлдэх материал</div>
+        <ul class="warn-list">
+          <li>CV (Маягт 8) — баталгаажуулсан гарын үсэгтэй</li>
+          <li>Дипломын хуулбар (нотаргийн орчуулгатай хамт — гадаадын бол)</li>
+          <li>Мэргэшлийн гэрчилгээний хуулбар</li>
+          <li>Нийгмийн даатгалын шимтгэл төлөлтийн лавлагаа</li>
+          <li>E-Mongolia дахь боловсролын мэдээлэл бүртгэгдсэн эсэхийг шалгах</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+  <!-- END TEAM -->
+
+  <!-- ══════════════ BRIEF ══════════════ -->
+  <div id="brief" class="section">
+
+    <div class="brief-grid">
+      <div>
+
+        <div class="info-card">
+          <div class="info-card-title">Тендерийн ерөнхий мэдээлэл</div>
+          <div class="kv-row"><span class="kv-key">Захиалагч</span><span class="kv-val">Цахим хөгжил, инновац, харилцаа холбооны яам</span></div>
+          <div class="kv-row"><span class="kv-key">Тендерийн нэр</span><span class="kv-val">Төрийн үйлчилгээнд процессын дахин инженерчлэл хийх аргачлал боловсруулах, хэлэлцүүлгийн бэлэн байдлыг хангах</span></div>
+          <div class="kv-row"><span class="kv-key">Дугаар</span><span class="kv-val" style="font-family:var(--mono);">ЦХИХХЯ/20260103020</span></div>
+          <div class="kv-row"><span class="kv-key">Санхүүжилтийн эх үүсвэр</span><span class="kv-val">Улсын төсөв</span></div>
+          <div class="kv-row"><span class="kv-key">Утас</span><span class="kv-val" style="font-family:var(--mono);">51-265111</span></div>
+          <div class="kv-row"><span class="kv-key">Имэйл</span><span class="kv-val" style="font-family:var(--mono);">info@mddic.gov.mn</span></div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">Гүйцэтгэх үр дүн</div>
+          <div class="deliverable-item">
+            <div class="del-num">/ 01</div>
+            <div class="del-title">Судалгаа, шинжилгээний тайлан</div>
+            <div class="del-desc">Төрийн үйлчилгээний процессын өнөөгийн нөхцөл байдал, олон улсын туршлага дотооддын сайн туршлага, зөвлөмж, зураглалыг боловсруулсан байна</div>
+          </div>
+          <div class="deliverable-item">
+            <div class="del-num">/ 02</div>
+            <div class="del-title">Аргачлалын төсөл</div>
+            <div class="del-desc">Процессын дахин инженерчлэлийн нийтлэг аргачлалын баримт бичгийн төсөл, ерөнхий ойлголт, одоогийн болон ирээдүйн процессын загвар боловсруулахад хэрэглэгдэх боломжит арга, арга зүй</div>
+          </div>
+          <div class="deliverable-item">
+            <div class="del-num">/ 03</div>
+            <div class="del-title">Чадавх бэхжүүлэлтийн үр дүн</div>
+            <div class="del-desc">Процессын дахин инженерчлэлийн гарын авлага, сургалтын модуль, материал</div>
+          </div>
+          <div class="deliverable-item">
+            <div class="del-num">Хүлээлгэн өгөх хугацаа</div>
+            <div class="del-title">Гэрээ байгуулагдсанаас хойш 2 долоо хоног тутамд тайлагнана</div>
+            <div class="del-desc">Цаасан болон цахим хэлбэр (flash disk)-ээр захиалагчид ирүүлнэ</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="brief-metrics">
+          <div class="brief-metric">
+            <div class="bm-label">Нийт төсөв</div>
+            <div class="bm-value">102 сая</div>
+            <div class="bm-sub">₮ (Багц 1)</div>
+          </div>
+          <div class="brief-metric">
+            <div class="bm-label">Гүйцэтгэх хугацаа</div>
+            <div class="bm-value">60 хоног</div>
+            <div class="bm-sub">гэрээнээс хойш</div>
+          </div>
+          <div class="brief-metric">
+            <div class="bm-label">Тендерийн баталгаа</div>
+            <div class="bm-value">510,000</div>
+            <div class="bm-sub">₮</div>
+          </div>
+          <div class="brief-metric">
+            <div class="bm-label">Гүйцэтгэлийн баталгаа</div>
+            <div class="bm-value">6 сар</div>
+            <div class="bm-sub">гэрээний дагуу</div>
+          </div>
+          <div class="brief-metric">
+            <div class="bm-label">Алдангийн хувь</div>
+            <div class="bm-value">0.1%</div>
+            <div class="bm-sub">өдөрт (хоёр тал)</div>
+          </div>
+          <div class="brief-metric">
+            <div class="bm-label">Тендерийн хүчинтэй хугацаа</div>
+            <div class="bm-value">≥ 30</div>
+            <div class="bm-sub">өдөр</div>
+          </div>
+        </div>
+
+        <div class="info-card" style="margin-top:12px;">
+          <div class="info-card-title">Оролцох шалгуур</div>
+          <div class="kv-row"><span class="kv-key">Санхүүгийн</span><span class="kv-val">Орлого ≥ 51 сая ₮ (2024 эсвэл 2025)</span></div>
+          <div class="kv-row"><span class="kv-key">Хүний нөөц</span><span class="kv-val">≥ 6 мэргэжилтэн, үндсэн ажилтан</span></div>
+          <div class="kv-row"><span class="kv-key">Туршлага</span><span class="kv-val">Ижил төстэй ажил 2024-2025 онд</span></div>
+          <div class="kv-row"><span class="kv-key">Тусгай зөвш.</span><span class="kv-val">Сургалт, судалгааны чиглэл</span></div>
+          <div class="kv-row"><span class="kv-key">Хүүхэд хамг.</span><span class="kv-val" style="color:var(--red);">Бодлого заавал батлагдсан байх</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="warn-box danger" style="margin-top:1rem;">
+      <span class="warn-icon">🔴</span>
+      <div>
+        <div class="warn-title">Онцгой анхаарлын зүйл</div>
+        <p style="font-size:12px; line-height:1.7;">Хуулийн 7-р зүйлийн 30.4-т заасан <strong>хүүхэд хамгааллын бодлого батлаагүй хуулийн этгээдийг ерөнхий шаардлага хангаагүй гэж үзнэ.</strong> Энэ бодлого байхгүй бол нэн даруй боловсруулах шаардлагатай. Мөн E-Mongolia системд мэргэжилтнүүдийн диплом бүртгэгдсэн эсэхийг тендер нээлтийн өмнө БЯ-ны Мэдээллийн технологи статистикийн хэлтэст хандаж шалгуулахгүй бол татгалзах үндэслэл болж болно.</p>
+      </div>
+    </div>
+
+  </div>
+  <!-- END BRIEF -->
+
+</div>
+<!-- END CONTAINER -->
+
+<footer>
+  <div>ЦХИХХЯ/20260103020 — Удирдлагын академи — Тендер бэлтгэлийн систем</div>
+  <div id="footer-time">2026.04.07</div>
+</footer>
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+function toggleCheck(item) {
+  const cb = item.querySelector('.checkbox');
+  cb.classList.toggle('checked');
+  item.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('#checklist .checkbox');
+  const done = document.querySelectorAll('#checklist .checkbox.checked');
+  const pct = Math.round((done.length / all.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-count').textContent = done.length + ' / ' + all.length;
+}
+
+function updateCountdown() {
+  const deadline = new Date('2026-05-04T11:00:00+08:00');
+  const now = new Date();
+  const diff = deadline - now;
+  if (diff <= 0) {
+    document.getElementById('countdown').textContent = 'Хугацаа дууссан';
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  document.getElementById('countdown').textContent = d + ' өдөр ' + h + ' цаг ' + m + ' минут';
+}
+
+function updateTime() {
+  const now = new Date();
+  const s = now.getFullYear() + '.' +
+    String(now.getMonth()+1).padStart(2,'0') + '.' +
+    String(now.getDate()).padStart(2,'0') + '  ' +
+    String(now.getHours()).padStart(2,'0') + ':' +
+    String(now.getMinutes()).padStart(2,'0') + ':' +
+    String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('live-time').textContent = s;
+  document.getElementById('footer-time').textContent = s.split(' ')[0];
+}
+
+updateCountdown();
+updateTime();
+setInterval(updateCountdown, 60000);
+setInterval(updateTime, 1000);
+</script>
+
+</body>
+</html>
